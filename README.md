@@ -1,4 +1,4 @@
-# Computer-Use Capability System
+## Computer-Use Capability System
 
 A model drives a real legacy UI once. That run is recorded as a typed, versioned artifact. From then on the flow replays deterministically with no model in the loop — and when the screen doesn't match what was recorded, a human takes over **the same live browser session**, finishes the step, and hands control back.
 
@@ -6,8 +6,7 @@ The target is a purpose-built stand-in for the kind of application this actually
 
 ---
 
-## Setup
-
+### Setup
 Requires **Node ≥ 22.6** (for native TypeScript execution — there is no build step).
 
 ```bash
@@ -26,7 +25,7 @@ cp .env.example .env                # then add your key
 
 ---
 
-## The demo path
+### The demo path
 
 ```bash
 npm run demo
@@ -127,7 +126,7 @@ The suite covers the parts determinism actually rests on: locator-ladder resolut
 
 ---
 
-## Layout
+### Layout
 
 ```
 src/core/          types, policy, lease, checkpoints, redaction, evidence, artifact IO
