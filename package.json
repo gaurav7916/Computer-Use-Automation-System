@@ -1,0 +1,28 @@
+{
+  "name": "cua-capability-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Record-once / replay-many computer-use automation for legacy back-office banking applications.",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "app": "node --experimental-strip-types mock-app/server.ts --port 8080 --tenant base",
+    "app:westside": "node --experimental-strip-types mock-app/server.ts --port 8081 --tenant westside",
+    "discover": "node --experimental-strip-types src/cli/discover.ts",
+    "replay": "node --experimental-strip-types src/cli/replay.ts",
+    "catalog": "node --experimental-strip-types src/cli/catalog.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "demo": "node --experimental-strip-types scripts/demo.ts",
+    "example-artifact": "node --experimental-strip-types scripts/example-artifact.ts"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

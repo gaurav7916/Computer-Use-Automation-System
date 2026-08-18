@@ -1,0 +1,37 @@
+{
+  "_comment": [
+    "Deployment policy. Deny-by-default: an origin or route that is not listed here",
+    "cannot be navigated to, by the model or by a replay. This file is the thing a",
+    "security reviewer reads — it is deliberately boring, explicit, and wildcard-free.",
+    "In production this would be issued per tenant by the control plane, not shipped",
+    "in the repo."
+  ],
+  "allowlist": {
+    "origins": ["http://localhost:8080", "http://127.0.0.1:8080"],
+    "routes": ["^/$", "^/login$", "^/home$", "^/member.*", "^/subaccount.*", "^/notice$", "^/chrome/.*", "^/logout$"],
+    "actions": ["navigate", "click", "type", "select", "press", "extract", "assert", "wait"]
+  },
+  "risk": {
+    "irreversibleNamePatterns": [
+      "\\b(transfer|wire|delete|remove|close account|post transaction|disburse|charge off)\\b",
+      "\\bconfirm (transfer|payment|wire|closure)\\b",
+      "\\bconfirm and (open|create|submit)\\b",
+      "\\bopen account\\b"
+    ],
+    "stateChangingNamePatterns": [
+      "\\b(submit|save|create|apply|update|confirm|continue to review|look ?up|search|sign in)\\b"
+    ],
+    "onIrreversible": "escalate",
+    "discoveryOnIrreversible": "block"
+  },
+  "limits": {
+    "maxSteps": 40,
+    "maxDurationMs": 300000,
+    "maxLlmCalls": 30,
+    "stepTimeoutMs": 10000
+  },
+  "data": {
+    "maskScreenshots": true,
+    "persistPageText": false
+  }
+}

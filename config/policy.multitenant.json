@@ -1,0 +1,58 @@
+{
+  "_comment": [
+    "Same policy, extended to the second tenant's deployment. The point of a separate",
+    "file is that widening an allowlist is a reviewable diff in a config repo, not a",
+    "flag someone passes at the command line."
+  ],
+  "allowlist": {
+    "origins": [
+      "http://localhost:8080",
+      "http://127.0.0.1:8080",
+      "http://localhost:8081",
+      "http://127.0.0.1:8081"
+    ],
+    "routes": [
+      "^/$",
+      "^/login$",
+      "^/home$",
+      "^/member.*",
+      "^/subaccount.*",
+      "^/notice$",
+      "^/chrome/.*",
+      "^/logout$"
+    ],
+    "actions": [
+      "navigate",
+      "click",
+      "type",
+      "select",
+      "press",
+      "extract",
+      "assert",
+      "wait"
+    ]
+  },
+  "risk": {
+    "irreversibleNamePatterns": [
+      "\\b(transfer|wire|delete|remove|close account|post transaction|disburse|charge off)\\b",
+      "\\bconfirm (transfer|payment|wire|closure)\\b",
+      "\\bconfirm and (open|create|submit)\\b",
+      "\\bopen account\\b"
+    ],
+    "stateChangingNamePatterns": [
+      "\\b(submit|save|create|apply|update|confirm|continue to review|look ?up|search|sign in)\\b"
+    ],
+    "onIrreversible": "escalate",
+    "discoveryOnIrreversible": "block"
+  },
+  "limits": {
+    "maxSteps": 40,
+    "maxDurationMs": 300000,
+    "maxLlmCalls": 30,
+    "stepTimeoutMs": 10000
+  },
+  "data": {
+    "maskScreenshots": true,
+    "persistPageText": false
+  }
+}

@@ -1,0 +1,856 @@
+{
+  "schemaVersion": "cua.capability/v1",
+  "id": "member.savings_lookup",
+  "version": "1.0.0",
+  "name": "Read a member’s current savings balance",
+  "description": "Signs in, looks up a member by id, and reads the balance from the Savings row of the deposit-accounts grid.",
+  "status": "draft",
+  "target": {
+    "appFamily": "meridian-core",
+    "variant": "base",
+    "surface": "web",
+    "entryUrlPattern": "{{baseUrl}}/"
+  },
+  "inputs": {
+    "memberId": {
+      "type": "string",
+      "description": "Input \"memberId\" (recorded with value of length 5)",
+      "required": true,
+      "pattern": "^\\d{5}$",
+      "sensitive": false
+    }
+  },
+  "outputs": {
+    "savingsBalance": {
+      "type": "money",
+      "description": "Current savings balance, digits only",
+      "sensitive": false
+    }
+  },
+  "steps": [
+    {
+      "id": "s01",
+      "action": "type",
+      "risk": "state_changing",
+      "target": {
+        "primary": {
+          "role": "textbox",
+          "name": "Operator ID",
+          "nameMatch": "exact",
+          "scope": {
+            "frame": "main"
+          }
+        },
+        "fallbacks": [
+          {
+            "role": "textbox",
+            "name": "Operator ID",
+            "nameMatch": "normalized"
+          },
+          {
+            "role": "textbox",
+            "name": "Operator ID",
+            "nameMatch": "contains",
+            "scope": {
+              "section": "Operator Sign In"
+            }
+          },
+          {
+            "role": "textbox",
+            "scope": {
+              "section": "Operator Sign In"
+            },
+            "ordinal": 0
+          }
+        ],
+        "confidence": 0.85,
+        "rationale": "Accessible name \"Operator ID\" derived from rowLabel; targeted by role+name first because that is the one identity a legacy app is unlikely to change without also changing what the operator sees. 3 fallback rungs recorded; the DOM hint is last and only used to keep a replay alive long enough to report drift."
+      },
+      "precondition": {
+        "all": [
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "textbox",
+              "name": "Operator ID",
+              "nameMatch": "exact",
+              "scope": {
+                "frame": "main"
+              }
+            }
+          }
+        ],
+        "description": "control \"Operator ID\" is present before acting"
+      },
+      "value": {
+        "kind": "secret",
+        "secretRef": "APP_USERNAME"
+      },
+      "postcondition": {
+        "all": [
+          {
+            "kind": "valueMatches",
+            "target": {
+              "role": "textbox",
+              "name": "Operator ID",
+              "nameMatch": "exact",
+              "scope": {
+                "frame": "main"
+              }
+            },
+            "pattern": ".+"
+          }
+        ],
+        "description": "field accepted the value"
+      },
+      "waitMs": 6000,
+      "onFail": "escalate"
+    },
+    {
+      "id": "s02",
+      "action": "type",
+      "risk": "state_changing",
+      "target": {
+        "primary": {
+          "role": "password",
+          "name": "Passcode",
+          "nameMatch": "exact",
+          "scope": {
+            "frame": "main"
+          }
+        },
+        "fallbacks": [
+          {
+            "role": "password",
+            "name": "Passcode",
+            "nameMatch": "normalized"
+          },
+          {
+            "role": "password",
+            "name": "Passcode",
+            "nameMatch": "contains",
+            "scope": {
+              "section": "Operator Sign In"
+            }
+          },
+          {
+            "role": "password",
+            "scope": {
+              "section": "Operator Sign In"
+            },
+            "ordinal": 0
+          }
+        ],
+        "confidence": 0.85,
+        "rationale": "Accessible name \"Passcode\" derived from rowLabel; targeted by role+name first because that is the one identity a legacy app is unlikely to change without also changing what the operator sees. 3 fallback rungs recorded; the DOM hint is last and only used to keep a replay alive long enough to report drift."
+      },
+      "precondition": {
+        "all": [
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "password",
+              "name": "Passcode",
+              "nameMatch": "exact",
+              "scope": {
+                "frame": "main"
+              }
+            }
+          }
+        ],
+        "description": "control \"Passcode\" is present before acting"
+      },
+      "value": {
+        "kind": "secret",
+        "secretRef": "APP_PASSWORD"
+      },
+      "postcondition": {
+        "all": [
+          {
+            "kind": "valueMatches",
+            "target": {
+              "role": "password",
+              "name": "Passcode",
+              "nameMatch": "exact",
+              "scope": {
+                "frame": "main"
+              }
+            },
+            "pattern": ".+"
+          }
+        ],
+        "description": "field accepted the value"
+      },
+      "waitMs": 6000,
+      "onFail": "escalate"
+    },
+    {
+      "id": "s03",
+      "action": "click",
+      "risk": "state_changing",
+      "target": {
+        "primary": {
+          "role": "button",
+          "name": "Sign In",
+          "nameMatch": "exact",
+          "scope": {
+            "frame": "main"
+          }
+        },
+        "fallbacks": [
+          {
+            "role": "button",
+            "name": "Sign In",
+            "nameMatch": "normalized"
+          },
+          {
+            "role": "button",
+            "name": "Sign In",
+            "nameMatch": "contains",
+            "scope": {
+              "section": "Operator Sign In"
+            }
+          },
+          {
+            "role": "button",
+            "scope": {
+              "section": "Operator Sign In"
+            },
+            "ordinal": 0
+          }
+        ],
+        "confidence": 0.85,
+        "rationale": "Accessible name \"Sign In\" derived from text; targeted by role+name first because that is the one identity a legacy app is unlikely to change without also changing what the operator sees. 3 fallback rungs recorded; the DOM hint is last and only used to keep a replay alive long enough to report drift."
+      },
+      "precondition": {
+        "all": [
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "button",
+              "name": "Sign In",
+              "nameMatch": "exact",
+              "scope": {
+                "frame": "main"
+              }
+            }
+          }
+        ],
+        "description": "control \"Sign In\" is present before acting"
+      },
+      "postcondition": {
+        "all": [
+          {
+            "kind": "urlMatches",
+            "pattern": "/home$"
+          }
+        ],
+        "description": "navigated to /home"
+      },
+      "waitMs": 6000,
+      "onFail": "escalate"
+    },
+    {
+      "id": "s04",
+      "action": "type",
+      "risk": "state_changing",
+      "target": {
+        "primary": {
+          "role": "textbox",
+          "name": "Member ID",
+          "nameMatch": "exact",
+          "scope": {
+            "frame": "main"
+          }
+        },
+        "fallbacks": [
+          {
+            "role": "textbox",
+            "name": "Member ID",
+            "nameMatch": "normalized"
+          },
+          {
+            "role": "textbox",
+            "name": "Member ID",
+            "nameMatch": "contains",
+            "scope": {
+              "section": "Member Services"
+            }
+          },
+          {
+            "role": "textbox",
+            "scope": {
+              "section": "Member Services"
+            },
+            "ordinal": 0
+          },
+          {
+            "role": "textbox",
+            "domHint": "form[0]/table[0]/tr[0]/td[1]/input[name=mid]"
+          }
+        ],
+        "confidence": 0.85,
+        "rationale": "Accessible name \"Member ID\" derived from rowLabel; targeted by role+name first because that is the one identity a legacy app is unlikely to change without also changing what the operator sees. 4 fallback rungs recorded; the DOM hint is last and only used to keep a replay alive long enough to report drift."
+      },
+      "precondition": {
+        "all": [
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "textbox",
+              "name": "Member ID",
+              "nameMatch": "exact",
+              "scope": {
+                "frame": "main"
+              }
+            }
+          }
+        ],
+        "description": "control \"Member ID\" is present before acting"
+      },
+      "value": {
+        "kind": "param",
+        "param": "memberId"
+      },
+      "postcondition": {
+        "all": [
+          {
+            "kind": "valueMatches",
+            "target": {
+              "role": "textbox",
+              "name": "Member ID",
+              "nameMatch": "exact",
+              "scope": {
+                "frame": "main"
+              }
+            },
+            "pattern": ".+"
+          }
+        ],
+        "description": "field accepted the value"
+      },
+      "waitMs": 6000,
+      "onFail": "escalate"
+    },
+    {
+      "id": "s05",
+      "action": "click",
+      "risk": "state_changing",
+      "target": {
+        "primary": {
+          "role": "button",
+          "name": "Look Up",
+          "nameMatch": "exact",
+          "scope": {
+            "frame": "main"
+          }
+        },
+        "fallbacks": [
+          {
+            "role": "button",
+            "name": "Look Up",
+            "nameMatch": "normalized"
+          },
+          {
+            "role": "button",
+            "name": "Look Up",
+            "nameMatch": "contains",
+            "scope": {
+              "section": "Member Services"
+            }
+          },
+          {
+            "role": "button",
+            "scope": {
+              "section": "Member Services"
+            },
+            "ordinal": 0
+          }
+        ],
+        "confidence": 0.85,
+        "rationale": "Accessible name \"Look Up\" derived from text; targeted by role+name first because that is the one identity a legacy app is unlikely to change without also changing what the operator sees. 3 fallback rungs recorded; the DOM hint is last and only used to keep a replay alive long enough to report drift."
+      },
+      "precondition": {
+        "all": [
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "button",
+              "name": "Look Up",
+              "nameMatch": "exact",
+              "scope": {
+                "frame": "main"
+              }
+            }
+          }
+        ],
+        "description": "control \"Look Up\" is present before acting"
+      },
+      "postcondition": {
+        "all": [
+          {
+            "kind": "urlMatches",
+            "pattern": "/member\\?mid=[^&]+$"
+          }
+        ],
+        "description": "navigated to /member"
+      },
+      "waitMs": 6000,
+      "onFail": "escalate"
+    },
+    {
+      "id": "s06",
+      "action": "extract",
+      "risk": "safe",
+      "target": {
+        "primary": {
+          "role": "cell",
+          "scope": {
+            "frame": "main"
+          },
+          "anchor": {
+            "role": "cell",
+            "name": "Savings",
+            "relation": "sameRow"
+          },
+          "ordinal": 3
+        },
+        "fallbacks": [
+          {
+            "role": "cell",
+            "anchor": {
+              "role": "cell",
+              "name": "Savings",
+              "relation": "sameRow"
+            },
+            "ordinal": 3
+          },
+          {
+            "role": "cell",
+            "scope": {
+              "rowContains": "Savings"
+            },
+            "ordinal": 3
+          },
+          {
+            "role": "cell",
+            "domHint": "table[1]/tr[1]/td[3]"
+          }
+        ],
+        "confidence": 0.8,
+        "rationale": "This control's accessible name (\"18,340.72\") is the value we are reading, not its identity — it changes on every invocation. Targeted instead by the row labelled \"Savings\" plus column position, which is what a human operator actually uses to find it. If the vendor reorders columns this breaks loudly at the checkpoint rather than silently returning the wrong figure."
+      },
+      "precondition": {
+        "all": [
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "cell",
+              "scope": {
+                "frame": "main"
+              },
+              "anchor": {
+                "role": "cell",
+                "name": "Savings",
+                "relation": "sameRow"
+              },
+              "ordinal": 3
+            }
+          }
+        ],
+        "description": "control \"cell\" is present before acting"
+      },
+      "extract": {
+        "output": "savingsBalance",
+        "from": "text",
+        "transform": "money"
+      },
+      "waitMs": 6000,
+      "onFail": "fail"
+    }
+  ],
+  "outcomes": [
+    {
+      "code": "MEMBER_NOT_FOUND",
+      "kind": "business",
+      "message": "No member record matches the supplied id.",
+      "when": {
+        "any": [
+          {
+            "kind": "textMatches",
+            "pattern": "No member record found"
+          }
+        ]
+      },
+      "extract": {
+        "searchedId": {
+          "pattern": "No member record found for ([A-Za-z0-9-]+)"
+        }
+      }
+    },
+    {
+      "code": "PERMISSION_DENIED",
+      "kind": "business",
+      "message": "The service account is not entitled to view this record.",
+      "when": {
+        "any": [
+          {
+            "kind": "textMatches",
+            "pattern": "Access denied"
+          },
+          {
+            "kind": "textMatches",
+            "pattern": "not authori[sz]ed to view"
+          }
+        ]
+      }
+    },
+    {
+      "code": "VALIDATION_REJECTED",
+      "kind": "business",
+      "message": "The application rejected the submitted values.",
+      "when": {
+        "any": [
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "alert",
+              "name": "correct the following",
+              "nameMatch": "contains"
+            }
+          }
+        ]
+      },
+      "extract": {
+        "validationMessage": {
+          "pattern": "(?:correct the following[^A-Za-z]*)(.{5,200})"
+        }
+      },
+      "afterSteps": 1
+    },
+    {
+      "code": "ACCOUNT_INELIGIBLE",
+      "kind": "blocked",
+      "message": "The member is not eligible for this product.",
+      "when": {
+        "any": [
+          {
+            "kind": "textMatches",
+            "pattern": "not eligible"
+          }
+        ]
+      }
+    }
+  ],
+  "recoveries": [
+    {
+      "id": "dismiss_system_notice",
+      "description": "The core posts an advisory interstitial over the working screen after batch windows. It is modal, it is harmless, and it is not part of any recorded flow.",
+      "when": {
+        "all": [
+          {
+            "kind": "textMatches",
+            "pattern": "system notice|scheduled maintenance|advisory"
+          },
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "button",
+              "name": "Acknowledge",
+              "nameMatch": "contains"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "id": "r_ack",
+          "action": "click",
+          "risk": "safe",
+          "target": {
+            "primary": {
+              "role": "button",
+              "name": "Acknowledge",
+              "nameMatch": "contains"
+            },
+            "fallbacks": [
+              {
+                "role": "button",
+                "name": "OK",
+                "nameMatch": "exact"
+              },
+              {
+                "role": "button",
+                "name": "Dismiss",
+                "nameMatch": "contains"
+              }
+            ],
+            "confidence": 0.9,
+            "rationale": "Interstitial buttons are named consistently across builds of this product."
+          },
+          "postcondition": {
+            "not": [
+              {
+                "kind": "textMatches",
+                "pattern": "system notice|scheduled maintenance"
+              }
+            ],
+            "description": "the notice is gone"
+          },
+          "waitMs": 4000
+        }
+      ],
+      "maxAttempts": 2
+    },
+    {
+      "id": "transient_backend_error",
+      "description": "A 5xx from the servicing tier renders an in-app error page with a Retry link. Bounded retry with backoff; three failures means the tier is actually down.",
+      "when": {
+        "any": [
+          {
+            "kind": "textMatches",
+            "pattern": "temporarily unavailable|please try again|service error"
+          },
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "link",
+              "name": "Retry",
+              "nameMatch": "contains"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "id": "r_wait",
+          "action": "wait",
+          "risk": "safe",
+          "ms": 900
+        },
+        {
+          "id": "r_retry",
+          "action": "click",
+          "risk": "safe",
+          "target": {
+            "primary": {
+              "role": "link",
+              "name": "Retry",
+              "nameMatch": "contains"
+            },
+            "fallbacks": [
+              {
+                "role": "button",
+                "name": "Retry",
+                "nameMatch": "contains"
+              }
+            ],
+            "confidence": 0.85,
+            "rationale": "Retry affordance on the vendor error page."
+          },
+          "waitMs": 6000
+        }
+      ],
+      "maxAttempts": 3,
+      "backoffMs": 900
+    },
+    {
+      "id": "session_expired_reauth",
+      "description": "Idle sessions are dropped back to the sign-in screen. Re-authenticate with the run credentials and return to the step that was interrupted. Credentials come from the secret store at call time and are never part of the artifact.",
+      "when": {
+        "all": [
+          {
+            "kind": "nodeExists",
+            "target": {
+              "role": "password"
+            }
+          },
+          {
+            "kind": "textMatches",
+            "pattern": "session (has )?(expired|timed out)|sign in|please log in"
+          }
+        ]
+      },
+      "do": [
+        {
+          "id": "r_user",
+          "action": "type",
+          "risk": "state_changing",
+          "value": {
+            "kind": "secret",
+            "secretRef": "APP_USERNAME"
+          },
+          "target": {
+            "primary": {
+              "role": "textbox",
+              "name": "Operator ID",
+              "nameMatch": "contains"
+            },
+            "fallbacks": [
+              {
+                "role": "textbox",
+                "name": "User",
+                "nameMatch": "contains"
+              },
+              {
+                "role": "textbox",
+                "ordinal": 0
+              }
+            ],
+            "confidence": 0.8,
+            "rationale": "Sign-in field naming varies by tenant branding; ordinal is the floor."
+          }
+        },
+        {
+          "id": "r_pass",
+          "action": "type",
+          "risk": "state_changing",
+          "value": {
+            "kind": "secret",
+            "secretRef": "APP_PASSWORD"
+          },
+          "target": {
+            "primary": {
+              "role": "password"
+            },
+            "fallbacks": [],
+            "confidence": 0.95,
+            "rationale": "Exactly one password control on a sign-in screen."
+          }
+        },
+        {
+          "id": "r_signin",
+          "action": "click",
+          "risk": "state_changing",
+          "target": {
+            "primary": {
+              "role": "button",
+              "name": "Sign In",
+              "nameMatch": "contains"
+            },
+            "fallbacks": [
+              {
+                "role": "button",
+                "name": "Log In",
+                "nameMatch": "contains"
+              },
+              {
+                "role": "button",
+                "name": "Continue",
+                "nameMatch": "contains"
+              }
+            ],
+            "confidence": 0.85,
+            "rationale": "Submit affordance on the sign-in screen."
+          },
+          "postcondition": {
+            "not": [
+              {
+                "kind": "nodeExists",
+                "target": {
+                  "role": "password"
+                }
+              }
+            ],
+            "description": "no longer on the sign-in screen"
+          },
+          "waitMs": 8000
+        }
+      ],
+      "maxAttempts": 1
+    }
+  ],
+  "checkpoint": {
+    "all": [
+      {
+        "kind": "urlMatches",
+        "pattern": "/member\\?mid=[^&]+$"
+      },
+      {
+        "kind": "textMatches",
+        "pattern": "Deposit Accounts"
+      },
+      {
+        "kind": "nodeExists",
+        "target": {
+          "role": "cell",
+          "scope": {
+            "frame": "main"
+          },
+          "anchor": {
+            "role": "cell",
+            "name": "Savings",
+            "relation": "sameRow"
+          },
+          "ordinal": 3
+        }
+      }
+    ],
+    "description": "final screen shows \"Deposit Accounts\" with the declared outputs present"
+  },
+  "policy": {
+    "maxDurationMs": 120000,
+    "requiresApproval": [
+      "irreversible"
+    ]
+  },
+  "provenance": {
+    "discoveredBy": "fixture",
+    "runId": "reference-fixture",
+    "recordedAt": "2026-08-15T22:04:39.391Z",
+    "goal": "reference artifact — schema illustration, not a live recording",
+    "transcriptDigest": "sha256:reference-fixture-no-transcript"
+  },
+  "stability": {
+    "replays": 0,
+    "successes": 0
+  },
+  "overrides": {
+    "tenant:westside": {
+      "note": "Westside FCU relabels the lookup form. Same product, same flow, two words differ.",
+      "steps": {
+        "s04": {
+          "target": {
+            "primary": {
+              "role": "textbox",
+              "name": "Customer Number",
+              "nameMatch": "exact"
+            },
+            "fallbacks": [
+              {
+                "role": "textbox",
+                "name": "Customer Number",
+                "nameMatch": "normalized"
+              },
+              {
+                "role": "textbox",
+                "name": "Member ID",
+                "nameMatch": "normalized"
+              }
+            ],
+            "confidence": 0.95,
+            "rationale": "Tenant renames the member identifier field; base label kept as a fallback rung."
+          }
+        },
+        "s05": {
+          "target": {
+            "primary": {
+              "role": "button",
+              "name": "Search",
+              "nameMatch": "exact"
+            },
+            "fallbacks": [
+              {
+                "role": "button",
+                "name": "Look Up",
+                "nameMatch": "normalized"
+              }
+            ],
+            "confidence": 0.95,
+            "rationale": "Tenant renames the submit control."
+          }
+        }
+      }
+    }
+  }
+}
